@@ -98,6 +98,7 @@ ranges(); reset();
 // Lấy thiết lập của ván đang chơi (số mỗi chữ, số giải); lỗi mạng thì giữ mặc định
 fetch('/api/state').then(r => r.json()).then(s => {
   if (s.prizes) $('prizeN').textContent = s.prizes;
+  if (s.total) $('totalN').textContent = s.total;
   const per = s.round ? s.per || 15 : PER; // ván cũ chưa có thiết lập thì là 15 số
   if (per !== PER) { PER = per; ranges(); reset(); }
 }).catch(() => {});

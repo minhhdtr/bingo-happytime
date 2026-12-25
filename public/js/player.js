@@ -90,9 +90,10 @@ function paint() {
   $('rule').textContent = !d.length ? (st.pattern === 'full' ? 'Luật ván này: kín cả vé' : 'Luật ván này: kín 1 hàng ngang, dọc hoặc chéo') : `Đã gọi ${d.length} số, các số trước:`;
   $('past').innerHTML = d.slice(0, -1).reverse().slice(0, 7).map(x => `<b>${x}</b>`).join('');
   const over = st.status === 'ended' && !claimed;
-  $('bingo').disabled = claimed || !ok;
-  $('bingo').classList.toggle('go', ok && !claimed);
-  $('bingo').textContent = claimed ? 'Bạn đã Bingo!' : over && !ok ? 'Ván đã đủ người thắng' : 'BINGO!';
+  const champ = !!me.champ && !claimed; // đã có quà ở ván trước: vẫn chơi cho vui nhưng không thắng nữa
+  $('bingo').disabled = claimed || !ok || champ;
+  $('bingo').classList.toggle('go', ok && !claimed && !champ);
+  $('bingo').textContent = claimed ? 'Bạn đã Bingo!' : champ ? (ok ? 'Kín hàng rồi! Nhưng bạn đã có quà 🎁' : 'Bạn đã có quà rồi 🎁') : over && !ok ? 'Ván đã đủ người thắng' : 'BINGO!';
   $('wins').replaceChildren(...st.winners.map((w, i) => {
     const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
     b.textContent = i + 1; s.textContent = `${w.name} (vé ${String(w.no).padStart(2, '0')}, sau ${w.n} số)`; li.append(b, s); return li;

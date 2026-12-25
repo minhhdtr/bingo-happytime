@@ -87,7 +87,8 @@ function wins(cells, drawn, pattern) {
 // So tên không phân biệt hoa thường, khoảng trắng và cách gõ dấu (dựng sẵn hay tổ hợp)
 const nameKey = n => n.normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/g, ' ').trim();
 
-const view = (s, extra) => ({ key: s.ver + '', ...s.g, winners: s.g.winners.map(({ id, ...w }) => w), ...extra });
+const strip = list => (list || []).map(({ id, ...w }) => w);
+const view = (s, extra) => ({ key: s.ver + '', ...s.g, winners: strip(s.g.winners), past: strip(s.g.past), total: s.g.total || 4, ...extra });
 
 let tries = [];
 async function api(req, env, path) {
@@ -142,7 +143,8 @@ async function api(req, env, path) {
     const s = await read(db);
     const wait = p.from_round > s.g.round;
     const at = s.g.winners.findIndex(w => w.id === p.id);
-    return json({ no: p.no, name: p.name, team: p.team, round: s.g.round, wait, rank: at + 1, cells: wait ? null : await card(s.seed, p.id, s.g.round, perOf(s.g)) });
+    const champ = (s.g.past || []).some(w => w.id === p.id);
+    return json({ no: p.no, name: p.name, team: p.team, round: s.g.round, wait, rank: at + 1, champ, cells: wait ? null : await card(s.seed, p.id, s.g.round, perOf(s.g)) });
   }
 
   if (path === 'leave' && req.method === 'POST') {
@@ -165,6 +167,7 @@ async function api(req, env, path) {
       if (g.round !== body.round || p.from_round > g.round) return { error: 'Ván này đã kết thúc.' };
       const old = g.winners.findIndex(w => w.id === p.id);
       if (old >= 0) return { error: `Bạn đã Bingo rồi, đứng thứ ${old + 1}.` };
+      if ((g.past || []).some(w => w.id === p.id)) return { error: 'Bạn đã có quà ở ván trước rồi 🎁, nhường cơ hội cho người khác nhé!' };
       if (!wins(cells, g.drawn, g.pattern)) return { error: 'Chưa đủ hàng đâu, bạn dò lại nhé.' };
       const last = g.winners[g.winners.length - 1];
       // Hết giải vẫn nhận người Bingo cùng lượt gọi với người thắng cuối
@@ -219,13 +222,20 @@ async function api(req, env, path) {
         if (g.status !== 'lobby') return { error: 'Ván đã bắt đầu rồi.' };
         g.status = 'playing';
       });
+    } else if (act === 'next') {
+      // Ván tiếp theo: giữ người chơi (vé mới tự sinh theo số ván), người vừa thắng vào danh sách đã có quà
+      out = await change(db, g => {
+        g.past = [...(g.past || []), ...g.winners.map(w => ({ ...w, round: g.round }))];
+        Object.assign(g, { round: g.round + 1, status: 'lobby', drawn: [], winners: [] });
+      });
     } else if (act === 'new') {
       const prizes = Math.min(50, Math.max(1, parseInt(body.prizes) || 1));
+      const total = Math.min(100, Math.max(1, parseInt(body.total) || 4));
       const per = PERS.includes(+body.per) ? +body.per : 20;
       let old = 0;
       out = await change(db, g => {
         old = g.round;
-        Object.assign(g, { round: g.round + 1, status: 'lobby', pattern: body.pattern === 'full' ? 'full' : 'line', prizes, per, drawn: [], winners: [] });
+        Object.assign(g, { round: g.round + 1, status: 'lobby', pattern: body.pattern === 'full' ? 'full' : 'line', prizes, total, per, drawn: [], winners: [], past: [] });
       });
       // Người chơi ván cũ phải nhập tên lại; ai đang chờ ván sau thì giữ nguyên
       if (!out.error) {
@@ -247,6 +257,7 @@ async function api(req, env, path) {
       const q = act === 'clear' ? db.prepare('DELETE FROM players') : db.prepare('DELETE FROM players WHERE no = ?').bind(body.no | 0);
       await db.batch([q, db.prepare('UPDATE game SET pver = pver + 1, ver = ver + 1 WHERE id = 1')]);
       cache = null; out = {};
+      if (act === 'clear') out = await change(db, g => { g.past = []; }); // xoá hết người chơi thì danh sách đã có quà cũng xoá
     } else return fail('Không có lệnh này.', 404);
     return out.error ? fail(out.error) : json(out);
   }

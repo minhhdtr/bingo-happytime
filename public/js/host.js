@@ -52,9 +52,17 @@ function paintSide() {
   if (over) stopAuto();
   const lobby = st.status === 'lobby', waiting = st.players.filter(p => p.f <= st.round).length;
   if (lobby) stopAuto();
-  $('draw').disabled = busy || over || (lobby && !waiting); $('draw').textContent = over ? 'Đã đủ giải' : lobby ? (waiting ? `Bắt đầu ván (${waiting} người)` : 'Chờ người vào...') : 'Quay số';
-  $('draw').classList.toggle('start', lobby); $('auto').disabled = lobby || over;
-  $('wt').textContent = `Ván ${st.round}: ${st.winners.length}/${st.prizes} người thắng, ${st.pattern === 'full' ? 'kín cả vé' : 'kín 1 hàng'}, đã gọi ${st.drawn.length}/${per * 5} số`;
+  const given = (st.past || []).length + st.winners.length, total = st.total || 4;
+  $('draw').disabled = busy || (lobby && !waiting); $('draw').textContent = over ? '▶ Ván tiếp theo' : lobby ? (waiting ? `Bắt đầu ván (${waiting} người)` : 'Chờ người vào...') : 'Quay số';
+  $('draw').classList.toggle('start', lobby); $('draw').classList.toggle('next', over);
+  $('nextb').disabled = busy || lobby; $('auto').disabled = lobby || over;
+  $('wt').innerHTML = ''; $('wt').append(Object.assign(document.createElement('span'), { id: 'prize', textContent: over || given >= total ? `Đã trao ${given}/${total} giải` : `Giải ${Math.min(given + 1, total)}/${total}` }),
+    `Ván này: ${st.winners.length}/${st.prizes} người thắng, ${st.pattern === 'full' ? 'kín cả vé' : 'kín 1 hàng'}, đã gọi ${st.drawn.length}/${per * 5} số`);
+  const past = st.past || []; $('champs').hidden = !past.length;
+  $('champList').replaceChildren(...past.map((w, i) => {
+    const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), m = document.createElement('small');
+    b.textContent = i + 1; s.textContent = w.name; m.textContent = w.team; li.append(b, s, m); return li;
+  }));
   $('winners').replaceChildren(...st.winners.map((w, i) => {
     const li = document.createElement('li'), b = document.createElement('b'), t = document.createElement('div'), s = document.createElement('strong'), m = document.createElement('small');
     const tie = st.winners.some((x, j) => j !== i && x.n === w.n);
@@ -89,8 +97,14 @@ async function begin() {
   const r = await act('start');
   busy = false; if (r) st = { ...st, status: 'playing' }; paint(true);
 }
+async function nextRound() {
+  if (busy) return; stopAuto(); busy = true; $('draw').disabled = true;
+  await partyDone; const r = await act('next'); busy = false;
+  if (r) { $('set').open = false; ball(0); } paint(true);
+}
 async function draw() {
-  if (busy || !st || st.status === 'ended') return;
+  if (busy || !st) return;
+  if (st.status === 'ended') return nextRound();
   if (st.status === 'lobby') return begin();
   busy = true; $('draw').disabled = true;
   await partyDone;
@@ -100,17 +114,19 @@ async function draw() {
   if (r) { if (!st.drawn.includes(r.n)) st.drawn = [...st.drawn, r.n]; paint(true); speak(r.n); } else { stopAuto(); paint(true); }
 }
 $('draw').onclick = draw;
-document.addEventListener('keydown', e => { if (e.code === 'Space' && key && !/INPUT|SELECT|BUTTON|SUMMARY/.test(e.target.tagName)) { e.preventDefault(); draw(); } });
+// Phím Space chỉ quay số / bắt đầu ván, không tự sang ván mới (tránh lỡ tay lúc đang trao quà)
+document.addEventListener('keydown', e => { if (e.code === 'Space' && key && st && st.status !== 'ended' && !/INPUT|SELECT|BUTTON|SUMMARY/.test(e.target.tagName)) { e.preventDefault(); draw(); } });
 function stopAuto() { clearInterval(timer); timer = null; $('auto').setAttribute('aria-pressed', false); $('auto').textContent = 'Tự quay'; }
 $('auto').onclick = () => {
   if (timer) return stopAuto();
   const s = Math.min(90, Math.max(4, +$('sec').value || 10)); $('sec').value = s;
-  timer = setInterval(draw, s * 1000); $('auto').setAttribute('aria-pressed', true); $('auto').textContent = 'Dừng tự quay'; draw();
+  timer = setInterval(() => { if (st && st.status === 'playing') draw(); }, s * 1000); // tự quay không bao giờ tự sang ván $('auto').setAttribute('aria-pressed', true); $('auto').textContent = 'Dừng tự quay'; draw();
 };
 $('voice').onclick = () => { voice = !voice; $('voice').setAttribute('aria-pressed', voice); };
 $('newf').onsubmit = e => e.preventDefault();
-twice($('newb'), 'Bấm lần nữa để bắt đầu', async () => { stopAuto(); if (await act('new', { pattern: $('pat').value, prizes: $('prz').value, per: $('per').value })) $('set').open = false; });
+twice($('newb'), 'Bấm lần nữa để bắt đầu', async () => { stopAuto(); if (await act('new', { pattern: $('pat').value, prizes: $('prz').value, total: $('tot').value, per: $('per').value })) $('set').open = false; });
 $('more').onclick = () => act('more');
+twice($('nextb'), 'Bấm lần nữa: sang ván tiếp theo', nextRound);
 twice($('clear'), 'Bấm lần nữa để xoá hết', () => act('clear'));
 
 // ===== Màn ăn mừng: nháy sáng, pháo giấy, nhạc và giọng đọc, khoảng 5 giây =====
