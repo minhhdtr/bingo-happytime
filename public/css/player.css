@@ -71,3 +71,6 @@ dialog .big{background:var(--gold);color:var(--deep)}
 .leave.armed{border-color:var(--red);color:var(--red)}
 #jmsg{margin:-6px 0 0;padding:8px 12px 6px;border-radius:12px;background:#fff4d6;color:var(--deep);font-size:15px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.jhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.howto{flex:none;padding:6px 12px 4px;border-radius:99px;background:#fff4d6;color:var(--deep);font-weight:700;font-size:15px;text-decoration:none}
