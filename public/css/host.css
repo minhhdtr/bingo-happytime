@@ -69,3 +69,5 @@ details form{display:grid;gap:10px;margin-top:10px}details label{display:grid;ga
 #pnames div+div{margin-top:.1em}
 #pinfo{margin-top:.5em;font-weight:700;font-size:clamp(20px,2.2vw,36px);color:#ffe39a}
 @media(prefers-reduced-motion:reduce){#party,#party *{animation:none!important}#party{background:rgba(125,18,32,.94)}}
+
+.qr .howto{margin-top:6px;font-size:13px;opacity:.8;word-break:break-all}

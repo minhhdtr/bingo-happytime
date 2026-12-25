@@ -1,0 +1,111 @@
+:root{color-scheme:light;--red:#b81d2e;--deep:#7d1220;--green:#17603f;--ink:#17382c;--gold:#f6bd3b;--sky:#cfe6ea;--mint:#e4efea}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 17px/1.55 'Baloo 2',system-ui,sans-serif}
+main{max-width:620px;margin:auto;background:#fff;min-height:100dvh;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pad{padding:0 16px 8px}
+b{font-weight:800}
+.lead{font-size:20px;line-height:1.4;text-align:center;margin:18px 4px 12px}
+.small{font-size:14px;opacity:.85}
+
+/* mục lục */
+.toc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 18px}
+.toc a{padding:5px 12px 3px;border-radius:99px;background:var(--mint);color:var(--green);font-weight:700;font-size:15px;text-decoration:none}
+.toc a:hover{background:var(--green);color:#fff}
+
+/* thẻ nội dung */
+.card{position:relative;margin:0 0 18px;padding:18px 18px 16px;border:2px solid #dbe7e3;border-radius:22px;background:#fff;scroll-margin-top:12px}
+.card h2{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:25px;line-height:1.2;color:var(--deep)}
+.num{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;font-size:21px;padding-top:3px}
+.card p{margin:8px 0}
+ul.ticks{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+ul.ticks li{position:relative;padding-left:30px}
+ul.ticks li::before{content:'🎄';position:absolute;left:0;top:0}
+
+/* so sánh lô tô */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.compare div{padding:12px;border-radius:16px;background:var(--mint);display:grid;gap:2px;font-size:15px;line-height:1.35}
+.compare div:last-child{background:#fff4d6}
+.compare b{font-size:17px}
+.note{padding:10px 14px 8px;border-radius:14px;background:#fff4d6;color:var(--deep)}
+
+/* vé */
+.demo-card{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:400px;margin:14px auto;padding:10px;border-radius:18px;background:var(--green)}
+.demo-card .h{display:grid;place-items:center;height:40px;border-radius:10px;background:var(--gold);color:var(--deep);font-weight:800;font-size:24px;padding-top:4px}
+.demo-card .c{display:grid;place-items:center;aspect-ratio:1.15;border-radius:10px;background:#fff;font-weight:700;font-size:clamp(20px,6vw,28px);padding-top:4px;border:0;color:var(--ink)}
+.demo-card .c.free{background:var(--red);color:#fff;font-size:12px;line-height:1;padding:0;align-content:center;gap:2px}
+.demo-card .c.free i{font-style:normal;font-size:22px}
+.demo-card .c.on{background:#b9e3cc;color:var(--green)}
+.demo-card .c.win{background:var(--gold);color:var(--deep)}
+.demo-card .c.no{animation:no .35s}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ranges{width:100%;border-collapse:separate;border-spacing:4px;margin:6px 0 0;text-align:center}
+.ranges th{background:var(--red);color:#fff;border-radius:10px;font-size:20px;padding:4px 0 2px}
+.ranges td{background:var(--mint);border-radius:10px;font-weight:700;padding:6px 0 4px;font-size:16px}
+#rangeNote{text-align:center;margin-top:4px}
+
+/* các kiểu thắng */
+.patterns{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.patterns figure{margin:0;text-align:center;font-size:14px;font-weight:700;line-height:1.25}
+.patterns figcaption{margin-top:6px}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:5px;border-radius:10px;background:var(--green)}
+.mini i{aspect-ratio:1;border-radius:4px;background:#fff}
+.mini i.f{background:var(--red)}
+.mini i.y{background:var(--gold);animation:glow 1.6s ease-in-out infinite alternate}
+.bad .mini{background:#7c8f89}
+.bad .mini i.y{background:#f2b8bf;animation:none}
+@keyframes glow{to{box-shadow:0 0 0 2px #fff7d6 inset}}
+@media(max-width:430px){.patterns{grid-template-columns:repeat(2,1fr);max-width:300px;margin-inline:auto}}
+.prize{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#fff4d6,#ffe39a)}
+.trophy{flex:none;font-size:44px;line-height:1}
+
+/* chơi thử */
+.try{background:linear-gradient(180deg,#fff,#f1f8f5);border-color:var(--green)}
+.trybar{display:flex;align-items:center;gap:12px;margin-top:10px}
+.ball{flex:none;width:86px;height:86px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe39a,var(--gold) 55%,#d99a1c);color:var(--deep);font-weight:800;font-size:24px;line-height:1;padding-top:6px;box-shadow:0 6px 0 #b67d12;transition:transform .1s}
+.ball small{display:block;font-size:12px;font-weight:700}
+.ball:active{transform:translateY(4px);box-shadow:0 2px 0 #b67d12}
+.ball:disabled{filter:grayscale(.6);opacity:.6;cursor:default}
+.ball.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.15)}}
+.trylog b{display:block;font-size:17px}
+#tryPast{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#tryPast span{min-width:30px;height:30px;padding:3px 6px 0;border-radius:99px;background:var(--mint);font-size:14px;font-weight:700;text-align:center}
+#tryPast span:first-child{background:var(--gold);color:var(--deep)}
+.demo-card.play .c{cursor:pointer}
+.trymsg{min-height:26px;text-align:center;font-weight:700;color:var(--red)}
+.trybtns{display:grid;grid-template-columns:1fr auto;gap:10px}
+.big{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--red);color:#fff;font-weight:800;font-size:22px;text-align:center;text-decoration:none;padding-top:12px}
+button.big{padding-top:4px}
+.big:disabled{background:#dfe8e6;color:#56706a;cursor:default}
+.big.go{animation:go 1s infinite alternate}
+@keyframes go{to{transform:scale(1.03);background:#d92a3d}}
+.ghost{min-height:56px;padding:4px 18px 0;border:2px solid #c5d6d0;border-radius:16px;background:#fff;color:#56706a;font-weight:700}
+
+/* các bước */
+ol.steps{list-style:none;counter-reset:s;margin:8px 0 0;padding:0;display:grid;gap:12px}
+ol.steps li{counter-increment:s;position:relative;padding-left:46px;min-height:36px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:12px;background:var(--gold);color:var(--deep);font-weight:800;display:grid;place-items:center;padding-top:3px}
+ul.emoji{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+ul.emoji li{display:flex;gap:12px;align-items:flex-start}
+ul.emoji span{flex:none;width:40px;height:40px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:22px}
+
+/* hỏi đáp */
+.faq details{border-top:1px solid #dbe7e3;padding:10px 2px}
+.faq details:first-of-type{border-top:0}
+.faq summary{cursor:pointer;font-weight:700;list-style:none;position:relative;padding-right:28px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';position:absolute;right:4px;top:-2px;font-size:24px;color:var(--red);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:6px 0 0;color:#36564b}
+
+.cta{text-align:center;margin:8px 0 10px}
+.cta .big{max-width:360px;margin:auto}
+.foot{margin-top:8px}
+
+/* pháo giấy khi chơi thử thắng */
+.burst{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}

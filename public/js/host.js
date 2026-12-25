@@ -31,7 +31,7 @@ function board(k) {
   $('board').innerHTML = [0,1,2,3,4].map(r => `<div class="row"><b>${'BINGO'[r]}</b>${Array.from({ length: k }, (_, i) => `<span id="n${r * k + i + 1}">${r * k + i + 1}</span>`).join('')}</div>`).join('');
 }
 board(15);
-$('link').textContent = location.host;
+$('link').textContent = location.host; $('hlink').textContent = location.host + '/huong-dan';
 try { const q = qrcode(0, 'M'); q.addData(location.origin + '/'); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); } catch {}
 
 function ball(n) {
