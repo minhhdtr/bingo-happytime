@@ -36,7 +36,8 @@ h2{font-size:20px;line-height:1.2;margin:0 0 8px}
 .opt label{display:flex;gap:6px;align-items:center}.opt input{width:64px}
 #err{min-height:24px;text-align:center;margin:8px 0 0;font-weight:600}
 .board{background:#fff;color:var(--ink);border-radius:20px;padding:16px;display:grid;gap:6px}
-.row{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+.row{display:grid;grid-template-columns:repeat(calc(var(--k,15) + 1),1fr);gap:4px}
+.board[style*='--k: 2'] .row>*,.board[style*='--k: 3'] .row>*{font-size:clamp(10px,1.05vw,20px)}
 .row>*{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-weight:700;font-size:clamp(13px,1.45vw,25px);line-height:1;padding-top:.15em}
 .row b{background:var(--green);color:#fff;font-weight:800}
 .row span{color:#6b827a;background:#edf3f1}
@@ -81,7 +82,7 @@ details form{display:grid;gap:10px;margin-top:10px}details label{display:grid;ga
 <section>
 <div class="ball wait" id="ball" aria-live="polite"><i></i><small id="let"></small><span id="num">Sẵn sàng</span></div>
 <button id="draw">Quay số</button>
-<div class="opt"><button id="auto" aria-pressed="false">Tự quay</button><label for="sec">mỗi <input id="sec" type="number" min="4" max="60" value="10"> giây</label><button id="voice" aria-pressed="true">Đọc số</button></div>
+<div class="opt"><button id="auto" aria-pressed="false">Tự quay</button><label for="sec">mỗi <input id="sec" type="number" min="4" max="90" value="35"> giây</label><button id="voice" aria-pressed="true">Đọc số</button></div>
 <p id="err" role="alert"></p>
 </section>
 <section>
@@ -94,7 +95,8 @@ details form{display:grid;gap:10px;margin-top:10px}details label{display:grid;ga
 <div class="qr"><div id="qr"></div><p>Quét mã để vào chơi</p><p id="link"></p></div>
 <details id="set"><summary>Ván mới và giải thưởng</summary>
 <form id="newf"><label for="pat">Cách thắng<select id="pat"><option value="line">Kín 1 hàng (ngang, dọc, chéo)</option><option value="full">Kín cả vé</option></select></label>
-<label for="prz">Số người thắng<input id="prz" type="number" min="1" max="50" value="5"></label>
+<label for="per">Số mỗi chữ (B-I-N-G-O)<select id="per"><option value="15">15 số (1-75), nhanh</option><option value="20" selected>20 số (1-100)</option><option value="25">25 số (1-125)</option><option value="30">30 số (1-150), chậm</option></select></label>
+<label for="prz">Số người thắng<input id="prz" type="number" min="1" max="50" value="4"></label>
 <button id="newb">Tạo ván mới</button><small class="note">Người chơi ván cũ sẽ về màn nhập tên và vào lại phòng chờ.</small><button type="button" id="more">Thêm 1 giải cho ván này</button><button type="button" id="clear">Xoá hết người chơi</button></form></details>
 <div><h2 id="pt"></h2><div id="people"></div></div>
 </aside>
@@ -107,7 +109,8 @@ details form{display:grid;gap:10px;margin-top:10px}details label{display:grid;ga
 const $ = i => document.getElementById(i);
 const mem = { get(k) { try { return sessionStorage.getItem(k) } catch { return null } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k) } catch {} } };
 let key = mem.get('bingo-host'), st = null, busy = false, timer = null, voice = true, shown = 0;
-const letter = n => 'BINGO'[Math.floor((n - 1) / 15)];
+let per = 0;
+const letter = n => 'BINGO'[Math.floor((n - 1) / per)];
 const pause = ms => new Promise(r => setTimeout(r, ms));
 async function call(path, body, signal) {
   const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', ...(key ? { 'x-key': key } : {}) }, body: body && JSON.stringify(body), signal });
@@ -129,7 +132,12 @@ $('login').onsubmit = async e => {
   catch (er) { $('lerr').textContent = er.message; }
 };
 
-$('board').innerHTML = [0,1,2,3,4].map(r => `<div class="row"><b>${'BINGO'[r]}</b>${Array.from({ length: 15 }, (_, i) => `<span id="n${r * 15 + i + 1}">${r * 15 + i + 1}</span>`).join('')}</div>`).join('');
+function board(k) {
+  if (k === per) return; per = k;
+  $('board').style.setProperty('--k', k);
+  $('board').innerHTML = [0,1,2,3,4].map(r => `<div class="row"><b>${'BINGO'[r]}</b>${Array.from({ length: k }, (_, i) => `<span id="n${r * k + i + 1}">${r * k + i + 1}</span>`).join('')}</div>`).join('');
+}
+board(15);
 $('link').textContent = location.host;
 try { const q = qrcode(0, 'M'); q.addData(location.origin + '/'); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); } catch {}
 
@@ -139,8 +147,9 @@ function ball(n) {
 function paint(force) {
   if (!st) return;
   const d = st.drawn;
+  board(st.per || 15);
   if (busy && !force) return paintSide();
-  for (let i = 1; i <= 75; i++) $('n' + i).className = d[d.length - 1] === i ? 'last' : d.includes(i) ? 'on' : '';
+  for (let i = 1; i <= per * 5; i++) $('n' + i).className = d[d.length - 1] === i ? 'last' : d.includes(i) ? 'on' : '';
   if (shown !== (d[d.length - 1] || 0)) ball(d[d.length - 1]);
   $('past').innerHTML = d.length > 1 ? '<span>Vừa gọi</span>' + d.slice(-7, -1).reverse().map(n => `<b>${letter(n)} ${n}</b>`).join('') : '';
   paintSide();
@@ -152,7 +161,7 @@ function paintSide() {
   if (lobby) stopAuto();
   $('draw').disabled = busy || over || (lobby && !waiting); $('draw').textContent = over ? 'Đã đủ giải' : lobby ? (waiting ? `Bắt đầu ván (${waiting} người)` : 'Chờ người vào...') : 'Quay số';
   $('draw').classList.toggle('start', lobby); $('auto').disabled = lobby || over;
-  $('wt').textContent = `Ván ${st.round}: ${st.winners.length}/${st.prizes} người thắng, ${st.pattern === 'full' ? 'kín cả vé' : 'kín 1 hàng'}, đã gọi ${st.drawn.length} số`;
+  $('wt').textContent = `Ván ${st.round}: ${st.winners.length}/${st.prizes} người thắng, ${st.pattern === 'full' ? 'kín cả vé' : 'kín 1 hàng'}, đã gọi ${st.drawn.length}/${per * 5} số`;
   $('winners').replaceChildren(...st.winners.map((w, i) => {
     const li = document.createElement('li'), b = document.createElement('b'), t = document.createElement('div'), s = document.createElement('strong'), m = document.createElement('small');
     const tie = st.winners.some((x, j) => j !== i && x.n === w.n);
@@ -191,7 +200,7 @@ async function draw() {
   if (busy || !st || st.status === 'ended') return;
   if (st.status === 'lobby') return begin();
   busy = true; $('draw').disabled = true;
-  const roll = setInterval(() => ball(1 + Math.floor(Math.random() * 75)), 70); $('ball').classList.add('roll');
+  const roll = setInterval(() => ball(1 + Math.floor(Math.random() * per * 5)), 70); $('ball').classList.add('roll');
   const [r] = await Promise.all([act('draw', { count: st.drawn.length }), pause(1300)]);
   clearInterval(roll); $('ball').classList.remove('roll'); busy = false; shown = -1;
   if (r) { if (!st.drawn.includes(r.n)) st.drawn = [...st.drawn, r.n]; paint(true); speak(r.n); } else { stopAuto(); paint(true); }
@@ -201,12 +210,12 @@ document.addEventListener('keydown', e => { if (e.code === 'Space' && key && !/I
 function stopAuto() { clearInterval(timer); timer = null; $('auto').setAttribute('aria-pressed', false); $('auto').textContent = 'Tự quay'; }
 $('auto').onclick = () => {
   if (timer) return stopAuto();
-  const s = Math.min(60, Math.max(4, +$('sec').value || 10)); $('sec').value = s;
+  const s = Math.min(90, Math.max(4, +$('sec').value || 35)); $('sec').value = s;
   timer = setInterval(draw, s * 1000); $('auto').setAttribute('aria-pressed', true); $('auto').textContent = 'Dừng tự quay'; draw();
 };
 $('voice').onclick = () => { voice = !voice; $('voice').setAttribute('aria-pressed', voice); };
 $('newf').onsubmit = e => e.preventDefault();
-twice($('newb'), 'Bấm lần nữa để bắt đầu', async () => { stopAuto(); if (await act('new', { pattern: $('pat').value, prizes: $('prz').value })) $('set').open = false; });
+twice($('newb'), 'Bấm lần nữa để bắt đầu', async () => { stopAuto(); if (await act('new', { pattern: $('pat').value, prizes: $('prz').value, per: $('per').value })) $('set').open = false; });
 $('more').onclick = () => act('more');
 twice($('clear'), 'Bấm lần nữa để xoá hết', () => act('clear'));
 

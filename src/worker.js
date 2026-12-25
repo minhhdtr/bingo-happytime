@@ -5,6 +5,8 @@ import HOST_HTML from './host.html';
 const LETTERS = 'BINGO';
 const TEAMS = ['EasyInvoice', 'EasyDocs'];
 const LATE_LIMIT = 5; // đã gọi quá số này thì người mới vào phải chờ ván sau
+const PERS = [15, 20, 25, 30]; // số lượng số cho mỗi chữ B-I-N-G-O
+const perOf = g => g.per || 15; // ván cũ chưa có per thì là 15
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
@@ -56,7 +58,7 @@ async function change(db, fn) {
 }
 
 // Vé được tính ra từ mã người chơi + số ván, nên mỗi ván tự có vé mới
-async function card(seed, id, round) {
+async function card(seed, id, round, per = 15) {
   const d = new DataView(await sha(`${seed}|${id}|${round}`));
   let [a, b, c, e] = [0, 4, 8, 12].map(i => d.getUint32(i));
   const rnd = () => { // sfc32
@@ -66,7 +68,7 @@ async function card(seed, id, round) {
   for (let i = 0; i < 12; i++) rnd();
   const cells = Array(25).fill(0);
   for (let col = 0; col < 5; col++) {
-    const pool = Array.from({ length: 15 }, (_, i) => col * 15 + i + 1);
+    const pool = Array.from({ length: per }, (_, i) => col * per + i + 1);
     for (let row = 0; row < 5; row++) cells[row * 5 + col] = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
   }
   cells[12] = 0; // ô miễn phí
@@ -136,7 +138,7 @@ async function api(req, env, path) {
     const s = await read(db);
     const wait = p.from_round > s.g.round;
     const at = s.g.winners.findIndex(w => w.id === p.id);
-    return json({ no: p.no, name: p.name, team: p.team, round: s.g.round, wait, rank: at + 1, cells: wait ? null : await card(s.seed, p.id, s.g.round) });
+    return json({ no: p.no, name: p.name, team: p.team, round: s.g.round, wait, rank: at + 1, cells: wait ? null : await card(s.seed, p.id, s.g.round, perOf(s.g)) });
   }
 
   if (path === 'leave' && req.method === 'POST') {
@@ -154,7 +156,7 @@ async function api(req, env, path) {
     if (!p) return fail('Không tìm thấy vé.', 404);
     const s0 = await read(db);
     if (body.round !== s0.g.round) return fail('Ván này đã kết thúc.');
-    const cells = await card(s0.seed, p.id, s0.g.round);
+    const cells = await card(s0.seed, p.id, s0.g.round, perOf(s0.g));
     const out = await change(db, g => {
       if (g.round !== body.round || p.from_round > g.round) return { error: 'Ván này đã kết thúc.' };
       const old = g.winners.findIndex(w => w.id === p.id);
@@ -201,11 +203,12 @@ async function api(req, env, path) {
         if (body.count !== g.drawn.length) return { error: 'Màn hình đang cập nhật, bấm lại nhé.' };
         if (g.status === 'ended') return { error: 'Ván đã đủ giải. Bấm Thêm giải hoặc Ván mới.' };
         if (g.status === 'lobby') return { error: 'Bấm Bắt đầu ván trước đã.' };
-        const left = Array.from({ length: 75 }, (_, i) => i + 1).filter(n => !g.drawn.includes(n));
-        if (!left.length) return { error: 'Đã gọi hết 75 số.' };
+        const total = perOf(g) * 5;
+        const left = Array.from({ length: total }, (_, i) => i + 1).filter(n => !g.drawn.includes(n));
+        if (!left.length) return { error: `Đã gọi hết ${total} số.` };
         const n = left[randInt(left.length)];
         g.drawn.push(n);
-        return { n, letter: LETTERS[Math.floor((n - 1) / 15)] };
+        return { n, letter: LETTERS[Math.floor((n - 1) / perOf(g))] };
       });
     } else if (act === 'start') {
       out = await change(db, g => {
@@ -214,10 +217,11 @@ async function api(req, env, path) {
       });
     } else if (act === 'new') {
       const prizes = Math.min(50, Math.max(1, parseInt(body.prizes) || 1));
+      const per = PERS.includes(+body.per) ? +body.per : 20;
       let old = 0;
       out = await change(db, g => {
         old = g.round;
-        Object.assign(g, { round: g.round + 1, status: 'lobby', pattern: body.pattern === 'full' ? 'full' : 'line', prizes, drawn: [], winners: [] });
+        Object.assign(g, { round: g.round + 1, status: 'lobby', pattern: body.pattern === 'full' ? 'full' : 'line', prizes, per, drawn: [], winners: [] });
       });
       // Người chơi ván cũ phải nhập tên lại; ai đang chờ ván sau thì giữ nguyên
       if (!out.error) {

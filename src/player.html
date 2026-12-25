@@ -35,6 +35,7 @@ legend{padding:0 0 4px;font-weight:600}
 .call{display:flex;align-items:center;gap:12px;min-height:66px}
 .now{flex:none;width:62px;height:62px;border-radius:50%;background:var(--gold);color:var(--deep);display:grid;place-content:center;text-align:center;line-height:.9;font-weight:800;font-size:28px;padding-top:4px}
 .now small{display:block;font-size:14px;line-height:1}
+.now.n3{font-size:23px}
 .now.pop{animation:pop .5s}
 @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.18)}}
 .past{display:flex;flex-wrap:wrap;gap:5px;max-height:32px;overflow:hidden}
@@ -43,6 +44,7 @@ legend{padding:0 0 4px;font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .cell{aspect-ratio:1.18;border:2px solid var(--green);border-radius:12px;background:#fff;font-weight:700;font-size:clamp(24px,7.6vw,38px);line-height:1;display:grid;place-items:center;padding:5px 0 0;position:relative}
 .cell.on{background:var(--green);color:#fff}
+.cell.n3{font-size:clamp(20px,6.2vw,32px);letter-spacing:-.03em}
 .cell.free{background:var(--red);border-color:var(--red);color:#fff;font-size:13px;padding:0;place-content:center;justify-items:center}
 .cell.free svg{width:clamp(26px,7vw,36px)}
 .cell.win svg path{fill:var(--red)}
@@ -188,7 +190,7 @@ function toJoin(note) {
   brand(); show('join');
 }
 function brand(team) { $('hteam').textContent = team ? `- ${team} -` : '- Bingo Giáng Sinh -'; $('hlogo').setAttribute('href', LOGO[team] || LOGO.EasyInvoice); $('htag').style.display = team ? '' : 'none'; }
-const letter = n => 'BINGO'[Math.floor((n - 1) / 15)];
+const letter = n => 'BINGO'[Math.floor((n - 1) / ((st && st.per) || 15))];
 
 async function loadMe() {
   try { me = await call('me?id=' + id); }
@@ -201,7 +203,7 @@ async function loadMe() {
   $('grid').replaceChildren(...me.cells.map((n, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'cell' + (n ? '' : ' free');
-    if (n) { b.textContent = n; b.onclick = () => tap(i); } else { b.innerHTML = STAR; b.disabled = true; }
+    if (n) { b.textContent = n; b.onclick = () => tap(i); if (n > 99) b.classList.add('n3'); } else { b.innerHTML = STAR; b.disabled = true; }
     return b;
   }));
   show(st && st.status === 'lobby' ? 'lobby' : 'play');
@@ -243,7 +245,7 @@ function paint() {
   const d = st.drawn, n = d[d.length - 1];
   if ($('now').dataset.n !== String(n || '')) {
     $('now').dataset.n = n || '';
-    $('now').innerHTML = n ? `<small>${letter(n)}</small>${n}` : '<small>Chờ<br>quay</small>';
+    $('now').innerHTML = n ? `<small>${letter(n)}</small>${n}` : '<small>Chờ<br>quay</small>'; $('now').classList.toggle('n3', n > 99);
     $('now').classList.remove('pop'); void $('now').offsetWidth; if (n) $('now').classList.add('pop');
     if (n) say('');
   }
