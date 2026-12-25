@@ -71,3 +71,15 @@ details form{display:grid;gap:10px;margin-top:10px}details label{display:grid;ga
 @media(prefers-reduced-motion:reduce){#party,#party *{animation:none!important}#party{background:rgba(125,18,32,.94)}}
 
 .qr .howto{margin-top:6px;font-size:13px;opacity:.8;word-break:break-all}
+
+/* Ván tiếp theo + danh sách đã có quà */
+.nextb{width:100%;min-height:52px;border:0;border-radius:16px;background:var(--gold);color:var(--deep);font-weight:800;font-size:19px}
+.nextb:disabled{opacity:.45;cursor:default}
+#draw.next{background:var(--gold);color:var(--deep);font-size:26px;animation:nx 1s infinite alternate}
+@keyframes nx{to{transform:scale(1.03)}}
+#champList{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+#champList li{display:flex;gap:8px;align-items:baseline;padding:6px 10px 4px;border-radius:12px;background:rgba(255,255,255,.12)}
+#champList b{flex:none;color:var(--gold)}
+#champList small{margin-left:auto;opacity:.75;font-size:13px}
+#prize{display:inline-block;margin-right:8px;padding:2px 12px 0;border-radius:99px;background:var(--gold);color:var(--deep)}
+@media(prefers-reduced-motion:reduce){#draw.next{animation:none}}
