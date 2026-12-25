@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quay số Bingo HappyTime</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Pacifico&display=swap">
+<link rel="stylesheet" href="/css/host.css">
+</head>
+<body>
+<form id="login" hidden>
+<h1>HappyTime</h1>
+<p id="hint"></p>
+<label for="pin">Mật khẩu quay số<input id="pin" type="password" minlength="6" required autocomplete="current-password"></label>
+<button>Vào bàn quay số</button>
+<p id="lerr" role="alert"></p>
+</form>
+
+<div id="party" hidden role="alert"><canvas id="confetti"></canvas><div class="pbox"><b class="ptitle">BINGO!</b><div id="pnames"></div><div id="pinfo"></div></div></div>
+
+<div id="room" hidden>
+<div class="top"><span class="tag"><img src="/img/softdreams.png" alt="Softdreams"></span><h1>HappyTime Bingo</h1><span class="tag l"><img src="/img/easyinvoice.svg" alt="EasyInvoice"></span><span class="tag l"><img src="/img/easydocs.svg" alt="EasyDocs"></span></div>
+<div id="app">
+<section>
+<div class="ball wait" id="ball" aria-live="polite"><i></i><small id="let"></small><span id="num">Sẵn sàng</span></div>
+<button id="draw">Quay số</button>
+<div class="opt"><button id="auto" aria-pressed="false">Tự quay</button><label for="sec">mỗi <input id="sec" type="number" min="4" max="90" value="10"> giây</label><button id="voice" aria-pressed="true">Đọc số</button></div>
+<p id="err" role="alert"></p>
+</section>
+<section>
+<div class="board" id="board"></div>
+<div class="past" id="past"></div>
+<h2 id="wt"></h2>
+<ol id="winners"></ol>
+</section>
+<aside class="side">
+<div class="qr"><div id="qr"></div><p>Quét mã để vào chơi</p><p id="link"></p></div>
+<details id="set"><summary>Ván mới và giải thưởng</summary>
+<form id="newf"><label for="pat">Cách thắng<select id="pat"><option value="line">Kín 1 hàng (ngang, dọc, chéo)</option><option value="full">Kín cả vé</option></select></label>
+<label for="per">Số mỗi chữ (B-I-N-G-O)<select id="per"><option value="15">15 số (1-75), nhanh</option><option value="20" selected>20 số (1-100)</option><option value="25">25 số (1-125)</option><option value="30">30 số (1-150), chậm</option></select></label>
+<label for="prz">Số người thắng<input id="prz" type="number" min="1" max="50" value="4"></label>
+<button id="newb">Tạo ván mới</button><small class="note">Người chơi ván cũ sẽ về màn nhập tên và vào lại phòng chờ.</small><button type="button" id="more">Thêm 1 giải cho ván này</button><button type="button" id="clear">Xoá hết người chơi</button></form></details>
+<div><h2 id="pt"></h2><div id="people"></div></div>
+</aside>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="/js/host.js"></script>
+</body>
+</html>

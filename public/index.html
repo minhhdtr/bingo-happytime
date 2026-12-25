@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b81d2e">
+<title>Bingo HappyTime</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Pacifico&display=swap">
+<link rel="stylesheet" href="/css/player.css">
+</head>
+<body>
+<main>
+<header id="head"><svg viewBox="0 0 559 240" role="img" aria-label="HappyTime Bingo Giáng Sinh">
+<rect width="559" height="14" fill="#b81d2e"></rect>
+<g transform="translate(0 10)">
+<path d="M0 0H559V222C520 236 486 214 440 222C392 231 356 236 300 225C246 214 214 236 160 230C110 224 62 212 0 228Z" fill="#b81d2e"></path>
+<g fill="#ffffff" opacity="0.55">
+<circle cx="34" cy="52" r="3"></circle><circle cx="92" cy="30" r="2.5"></circle><circle cx="486" cy="40" r="2"></circle><circle cx="524" cy="70" r="3"></circle><circle cx="32" cy="176" r="2.5"></circle><circle cx="131" cy="196" r="2.5"></circle><circle cx="230" cy="160" r="2"></circle><circle cx="329" cy="200" r="2.5"></circle><circle cx="428" cy="158" r="2.5"></circle><circle cx="530" cy="190" r="2.5"></circle>
+</g>
+<path d="M-10 104Q279.500 152 569 104" fill="none" stroke="#0e4430" stroke-width="20" stroke-dasharray="3 2"></path>
+<path d="M-10 102Q279.500 150 569 102" fill="none" stroke="#1f7a50" stroke-width="13" stroke-dasharray="5 3"></path>
+<path d="M-10 100Q279.500 148 569 100" fill="none" stroke="#49a874" stroke-width="4" stroke-dasharray="4 7"></path>
+<g fill="#ffd257"><circle cx="32" cy="111" r="5"></circle><circle cx="131" cy="121" r="5"></circle><circle cx="230" cy="126" r="5"></circle><circle cx="329" cy="126" r="5"></circle><circle cx="428" cy="121" r="5"></circle><circle cx="527" cy="111" r="5"></circle></g>
+<g stroke="#ffe39a" stroke-width="2"><path d="M81.900 118V142"></path><path d="M180.700 126V142"></path><path d="M279.500 129V142"></path><path d="M378.300 126V142"></path><path d="M477.100 118V142"></path></g>
+<g fill="#e0a526"><rect x="73.900" y="136" width="16" height="10" rx="2"></rect><rect x="172.700" y="136" width="16" height="10" rx="2"></rect><rect x="271.500" y="136" width="16" height="10" rx="2"></rect><rect x="370.300" y="136" width="16" height="10" rx="2"></rect><rect x="469.100" y="136" width="16" height="10" rx="2"></rect></g>
+<circle cx="81.900" cy="179" r="36" fill="#f6bd3b"></circle><circle cx="180.700" cy="179" r="36" fill="#17603f"></circle><circle cx="279.500" cy="179" r="36" fill="#ffffff"></circle><circle cx="378.300" cy="179" r="36" fill="#17603f"></circle><circle cx="477.100" cy="179" r="36" fill="#f6bd3b"></circle>
+<g fill="none" stroke-width="7" stroke-linecap="round">
+<path d="M109.900 187A29 29 0 0 1 89.900 207" stroke="#d99a1c"></path><path d="M208.700 187A29 29 0 0 1 188.700 207" stroke="#0e4430"></path><path d="M307.500 187A29 29 0 0 1 287.500 207" stroke="#d5e2e4"></path><path d="M406.300 187A29 29 0 0 1 386.300 207" stroke="#0e4430"></path><path d="M505.100 187A29 29 0 0 1 485.100 207" stroke="#d99a1c"></path>
+</g>
+<g fill="#ffffff"><ellipse cx="62" cy="161" rx="8" ry="4.500" transform="rotate(-45 62 161)" opacity="0.8"></ellipse><ellipse cx="161" cy="161" rx="8" ry="4.500" transform="rotate(-45 161 161)" opacity="0.5"></ellipse><ellipse cx="358.500" cy="161" rx="8" ry="4.500" transform="rotate(-45 358.500 161)" opacity="0.5"></ellipse><ellipse cx="457" cy="161" rx="8" ry="4.500" transform="rotate(-45 457 161)" opacity="0.8"></ellipse></g>
+
+</g>
+<rect x="20" y="28" width="120" height="64" rx="14" fill="#fff"/><image href="/img/softdreams.png" x="43" y="34" width="74" height="52"/>
+<g id="htag"><rect x="419" y="28" width="120" height="64" rx="14" fill="#fff"/><image id="hlogo" href="/img/easyinvoice.svg" x="426" y="48.300" width="106" height="23.400"/></g>
+<g font-family="Pacifico,cursive" text-anchor="middle"><text x="279.500" y="52" font-size="43" fill="#fff">HappyTime</text><text id="hteam" x="279.500" y="104" font-size="25" fill="#ffd257">- Bingo -</text></g>
+<g font-family="'Baloo 2',sans-serif" font-weight="800" font-size="44" text-anchor="middle"><text x="81.9" y="204" fill="#7d1220">B</text><text x="180.7" y="204" fill="#fff">I</text><text x="279.5" y="204" fill="#b81d2e">N</text><text x="378.3" y="204" fill="#fff">G</text><text x="477.1" y="204" fill="#7d1220">O</text></g></svg></header>
+<h1 hidden>Bingo HappyTime</h1>
+
+<form id="join" class="pad" hidden>
+<h2>Vào chơi Bingo nào!</h2>
+<p id="jmsg" hidden></p>
+<label for="name">Họ tên của bạn<input id="name" type="text" maxlength="40" autocomplete="name" placeholder="Ví dụ: EI2- minhtd cute" required></label>
+<fieldset><legend>Bạn ở đội nào?</legend>
+<label class="team"><input type="radio" name="team" id="t1" value="EasyInvoice" checked><img src="/img/easyinvoice.svg" alt="EasyInvoice"></label>
+<label class="team"><input type="radio" name="team" id="t2" value="EasyDocs"><img src="/img/easydocs.svg" alt="EasyDocs"></label>
+</fieldset>
+<button class="big" id="enter">Nhận vé</button>
+</form>
+
+<section id="play" class="pad" hidden>
+<div class="call"><div class="now" id="now" aria-live="polite"></div><div><p id="rule"></p><div class="past" id="past"></div></div></div>
+<div class="grid" id="grid"></div>
+<div class="who"><span id="me"></span><span id="no"></span></div>
+<button class="big" id="bingo" disabled>BINGO!</button>
+<p id="msg" role="status"></p>
+<ol id="wins"></ol>
+</section>
+
+<section id="lobby" class="pad lobby" hidden>
+<h2>Đang chờ host bắt đầu<span class="dots"></span></h2>
+<p id="lrule"></p>
+<span class="lcount" id="lcount"></span>
+<ul id="lobbyList"></ul>
+</section>
+
+<section id="wait" class="wait" hidden><h2>Ván này đang chơi dở</h2><p>Bạn sẽ có vé ngay khi ván sau bắt đầu, cứ để màn hình này mở nhé.</p></section>
+<div class="pad"><button type="button" class="leave" id="leave" hidden>Rời phòng</button></div>
+<div class="foot"><svg aria-hidden="true" viewBox="0 688 559 106"><path d="M0 726C80 700 150 716 230 722C330 728 420 696 559 716V794H0Z" fill="#cfe6ea"></path>
+<g fill="#8fbfb0"><path d="M150 762L172 712L194 762Z"></path><path d="M186 762L202 724L218 762Z"></path><path d="M330 762L348 718L366 762Z"></path><path d="M362 762L382 708L402 762Z"></path></g>
+<g fill="#17603f"><path d="M22 748L52 696L82 748Z"></path><path d="M14 772L52 714L90 772Z"></path><path d="M84 772L106 728L128 772Z"></path><path d="M478 746L506 698L534 746Z"></path><path d="M470 772L506 716L542 772Z"></path></g>
+<g fill="#0e4430"><path d="M52 696L82 748H60Z"></path><path d="M52 714L90 772H62Z"></path><path d="M106 728L128 772H112Z"></path><path d="M506 698L534 746H514Z"></path><path d="M506 716L542 772H516Z"></path></g>
+<g fill="#ffffff"><path d="M52 696L64 717Q58 713 52 718Q46 713 40 717Z"></path><path d="M106 728L115 746Q110 742 106 746Q102 742 97 746Z"></path><path d="M506 698L518 719Q512 715 506 720Q500 715 494 719Z"></path></g>
+<rect x="404" y="738" width="52" height="34" fill="#b81d2e"></rect><rect x="442" y="738" width="14" height="34" fill="#8f1322"></rect>
+<rect x="438" y="712" width="9" height="20" fill="#8f1322"></rect><rect x="436" y="709" width="13" height="5" rx="2" fill="#ffffff"></rect>
+<path d="M396 742L430 714L464 742Z" fill="#ffffff" stroke="#b9d6dc" stroke-width="1.500"></path>
+<rect x="410" y="748" width="12" height="11" fill="#ffd257"></rect><rect x="427" y="750" width="11" height="22" fill="#5b2418"></rect>
+<path d="M0 768C90 752 170 772 270 764C370 756 470 774 559 762V794H0Z" fill="#ffffff"></path>
+<path d="M0 768C90 752 170 772 270 764C370 756 470 774 559 762" fill="none" stroke="#b9d6dc" stroke-width="1.500"></path>
+<g stroke="#a3c6ce" stroke-width="1.500" fill="#ffffff"><circle cx="270" cy="757" r="17"></circle><circle cx="270" cy="732" r="12"></circle></g>
+<path d="M259 740Q270 747 281 740L280 746Q270 752 260 746Z" fill="#b81d2e"></path><path d="M276 744L281 760L275 760L272 746Z" fill="#b81d2e"></path>
+<rect x="258" y="720" width="24" height="4" rx="1.500" fill="#17382c"></rect><rect x="262" y="707" width="16" height="14" fill="#17382c"></rect><rect x="262" y="716" width="16" height="4" fill="#f6bd3b"></rect>
+<g fill="#17382c"><circle cx="266" cy="730" r="1.500"></circle><circle cx="274" cy="730" r="1.500"></circle><circle cx="270" cy="757" r="1.600"></circle><circle cx="270" cy="764" r="1.600"></circle></g><path d="M270 733L281 736L270 737Z" fill="#e8762a"></path>
+</svg></div>
+</main>
+<div id="off" hidden>Mất kết nối, đang thử lại...</div>
+<dialog id="won"><h2>Bingo!</h2><p id="wontext"></p><button class="big" id="ok">Tuyệt vời</button></dialog>
+
+<script src="/js/player.js"></script>
+</body>
+</html>

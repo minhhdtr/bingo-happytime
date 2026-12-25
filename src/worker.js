@@ -1,7 +1,5 @@
-import PLAYER_HTML from './player.html';
-import HOST_HTML from './host.html';
-
 // Bingo HappyTime - Cloudflare Worker + D1 (tên binding: DB)
+// Giao diện nằm trong thư mục public/ (Cloudflare phục vụ thẳng), file này chỉ xử lý /api/*
 const LETTERS = 'BINGO';
 const TEAMS = ['EasyInvoice', 'EasyDocs'];
 const LATE_LIMIT = 5; // đã gọi quá số này thì người mới vào phải chờ ván sau
@@ -11,7 +9,6 @@ const perOf = g => g.per || 15; // ván cũ chưa có per thì là 15
 const json = (o, status = 200) => new Response(JSON.stringify(o), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
 });
-const page = h => new Response(h, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
 const fail = (msg, status = 400) => json({ error: msg }, status);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -87,6 +84,9 @@ function wins(cells, drawn, pattern) {
   return pattern === 'full' ? cells.every(n => has.has(n)) : LINES.some(l => l.every(i => has.has(cells[i])));
 }
 
+// So tên không phân biệt hoa thường, khoảng trắng và cách gõ dấu (dựng sẵn hay tổ hợp)
+const nameKey = n => n.normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/g, ' ').trim();
+
 const view = (s, extra) => ({ key: s.ver + '', ...s.g, winners: s.g.winners.map(({ id, ...w }) => w), ...extra });
 
 let tries = [];
@@ -116,18 +116,22 @@ async function api(req, env, path) {
   }
 
   if (path === 'join' && req.method === 'POST') {
-    const name = String(body.name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    const name = String(body.name || '').normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, 40);
     if (!name) return fail('Bạn nhập tên giúp mình nhé.');
     const team = TEAMS.includes(body.team) ? body.team : TEAMS[0];
     const s = await read(db);
     const late = s.g.status === 'ended' || s.g.drawn.length > LATE_LIMIT;
     const id = rid();
-    const n = await db.prepare('SELECT COUNT(*) AS c FROM players').first('c');
-    if (n >= 500) return fail('Phòng đã đủ người.');
-    await db.batch([
-      db.prepare('INSERT INTO players (id, name, team, from_round) VALUES (?, ?, ?, ?)').bind(id, name, team, s.g.round + (late ? 1 : 0)),
+    const { results: taken } = await db.prepare('SELECT name FROM players').all();
+    if (taken.length >= 500) return fail('Phòng đã đủ người.');
+    const key = nameKey(name);
+    if (taken.some(p => nameKey(p.name) === key)) return fail(`Tên "${name}" đã có người dùng. Bạn thêm họ hoặc phòng ban cho khác nhé. Nếu đó là bạn (đổi máy, mất vé), nhờ host mời vé cũ ra.`, 409);
+    // INSERT có điều kiện để 2 người bấm cùng lúc với cùng một tên cũng không lọt
+    const [ins] = await db.batch([
+      db.prepare('INSERT INTO players (id, name, team, from_round) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM players WHERE name = ?)').bind(id, name, team, s.g.round + (late ? 1 : 0), name),
       db.prepare('UPDATE game SET pver = pver + 1 WHERE id = 1')
     ]);
+    if (!ins.meta.changes) return fail(`Tên "${name}" vừa có người dùng, bạn chọn tên khác nhé.`, 409);
     cache = null;
     return json({ id });
   }
@@ -256,8 +260,7 @@ export default {
       try { return await api(req, env, path.slice(5)); }
       catch (e) { console.error(e); cache = null; return fail('Máy chủ gặp lỗi, đang thử lại.', 500); }
     }
-    if (path === '/host') return page(HOST_HTML);
-    if (path === '') return page(PLAYER_HTML);
+    // Đường dẫn không có file tương ứng trong public/ thì đưa về trang chơi
     return Response.redirect(new URL('/', req.url), 302);
   }
 };
